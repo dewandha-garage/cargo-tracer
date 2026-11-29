@@ -1,0 +1,46 @@
+# Environment and Secrets (Wajib diabaikan demi keamanan)
+.env
+.env.backup
+.env.production
+.env.hosting
+auth.json
+
+# Archive and Dump Files (Cegah file binary besar masuk ke Git)
+*.zip
+*.tar.gz
+*.rar
+*.7z
+*.sql
+*.dump
+
+# Dependencies
+/node_modules
+/vendor
+
+# Database Local SQLite
+*.sqlite*
+/database/*.sqlite*
+
+# Storage & Cache Runtime
+*.log
+.phpunit.result.cache
+/.phpunit.cache
+/storage/*.key
+/storage/pail
+/public/storage
+/public/hot
+/public/fonts-manifest.dev.json
+
+# IDE & Editor Configurations
+.DS_Store
+Thumbs.db
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.vscode
+/.zed
+.phpactor.json
+_ide_helper.php
+Homestead.json
+Homestead.yaml
