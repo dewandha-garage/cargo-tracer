@@ -27,7 +27,8 @@ CargoTrace answers with one lifecycle, one delay rule, and one source of truth f
 - **Electronic Bill of Lading:** printable shipping document per consignment at `/shipments/{id}/bill-of-lading`.
 - **Audit trail:** every mutation is logged with actor, role, old/new values, and IP address.
 - **External data:** port weather via Open-Meteo (Laravel HTTP Client, 5-second timeout, cached offline fallback). Weather is informational only, never used as delay evidence.
-- **Decoupled service layer:** business logic lives in focused services (`ShipmentService`, `TrackingService`, `EtaService`, `DelayClassifierService`, `ExceptionService`, `ExternalWeatherService`), separate from HTTP controllers and Blade views.
+- **Global Intelligence Suite:** Interactive FX currency converter with 12 benchmark currencies (`/currency`), worldwide maritime & corridor disruption news (`/news`), and real-time port/sea state telemetry across international gateways (`/weather`).
+- **Decoupled service layer:** business logic lives in focused services (`ShipmentService`, `TrackingService`, `EtaService`, `DelayClassifierService`, `ExceptionService`, `CurrencyService`, `ExternalWeatherService`), separate from HTTP controllers and Blade views.
 
 ## UAS evaluation criteria
 
@@ -102,6 +103,8 @@ Key relationships: a user owns shipments as customer; carriers transport shipmen
 | Dashboard (`/dashboard`) | ✅ Own cargo only | ✅ All | ✅ All |
 | Consignment directory (`/shipments`) | ✅ Own cargo only | ✅ All | ✅ All |
 | Create shipment | ✅ (auto-bound to self) | ✅ | ✅ |
+| Exceptions (`/exceptions`) | ✅ Own cargo only | ✅ All | ✅ All |
+| Global Intelligence (`/currency`, `/news`, `/weather`) | ✅ All | ✅ All | ✅ All |
 | Update status & milestones | ❌ 403 | ✅ | ✅ |
 | Report & resolve exceptions | ❌ 403 | ✅ | ✅ |
 | Print Bill of Lading | ✅ Own cargo only | ✅ | ✅ |

@@ -11,11 +11,14 @@ class ExceptionController extends Controller
 {
     public function index(Request $request)
     {
-        if (Auth::user() && Auth::user()->isCustomer()) {
-            abort(403, 'Customer role is restricted from exception management.');
-        }
-
+        $user = Auth::user();
         $query = ShipmentException::with(['shipment.carrier', 'shipment.origin', 'shipment.destination', 'reporter', 'resolver']);
+
+        // Scope to customer's shipments if logged in as customer
+        if ($user && $user->isCustomer()) {
+            $customerShipmentIds = Shipment::where('customer_id', $user->id)->pluck('id');
+            $query->whereIn('shipment_id', $customerShipmentIds);
+        }
 
         if ($request->filled('severity')) {
             $query->where('severity', $request->severity);
@@ -27,9 +30,14 @@ class ExceptionController extends Controller
 
         $exceptions = $query->latest('id')->paginate(10)->withQueryString();
 
-        $openCount = ShipmentException::where('status', 'OPEN')->count();
-        $investigatingCount = ShipmentException::where('status', 'INVESTIGATING')->count();
-        $resolvedCount = ShipmentException::where('status', 'RESOLVED')->count();
+        $countQuery = ShipmentException::query();
+        if ($user && $user->isCustomer()) {
+            $countQuery->whereIn('shipment_id', $customerShipmentIds ?? []);
+        }
+
+        $openCount = (clone $countQuery)->where('status', 'OPEN')->count();
+        $investigatingCount = (clone $countQuery)->where('status', 'INVESTIGATING')->count();
+        $resolvedCount = (clone $countQuery)->where('status', 'RESOLVED')->count();
 
         return view('exceptions.index', compact('exceptions', 'openCount', 'investigatingCount', 'resolvedCount'));
     }

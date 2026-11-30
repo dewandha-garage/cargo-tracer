@@ -10,11 +10,16 @@ class CurrencyService
     public const SUPPORTED_CURRENCIES = [
         'USD' => ['name' => 'US Dollar', 'symbol' => '$', 'rate_to_usd' => 1.0],
         'EUR' => ['name' => 'Euro', 'symbol' => '€', 'rate_to_usd' => 1.085],
-        'JPY' => ['name' => 'Japanese Yen', 'symbol' => '¥', 'rate_to_usd' => 0.0067],
-        'IDR' => ['name' => 'Indonesian Rupiah', 'symbol' => 'Rp', 'rate_to_usd' => 0.000063],
-        'SGD' => ['name' => 'Singapore Dollar', 'symbol' => 'S$', 'rate_to_usd' => 0.745],
-        'CNY' => ['name' => 'Chinese Yuan', 'symbol' => '¥', 'rate_to_usd' => 0.138],
-        'GBP' => ['name' => 'British Pound', 'symbol' => '£', 'rate_to_usd' => 1.27],
+        'GBP' => ['name' => 'British Pound Sterling', 'symbol' => '£', 'rate_to_usd' => 1.295],
+        'IDR' => ['name' => 'Indonesian Rupiah', 'symbol' => 'Rp', 'rate_to_usd' => 0.000062],
+        'SGD' => ['name' => 'Singapore Dollar', 'symbol' => 'S$', 'rate_to_usd' => 0.748],
+        'MYR' => ['name' => 'Malaysian Ringgit', 'symbol' => 'RM', 'rate_to_usd' => 0.228],
+        'JPY' => ['name' => 'Japanese Yen', 'symbol' => '¥', 'rate_to_usd' => 0.0066],
+        'CNY' => ['name' => 'Chinese Yuan Renminbi', 'symbol' => '¥', 'rate_to_usd' => 0.138],
+        'AUD' => ['name' => 'Australian Dollar', 'symbol' => 'A$', 'rate_to_usd' => 0.652],
+        'AED' => ['name' => 'UAE Dirham', 'symbol' => 'د.إ', 'rate_to_usd' => 0.272],
+        'SAR' => ['name' => 'Saudi Riyal', 'symbol' => '﷼', 'rate_to_usd' => 0.266],
+        'KRW' => ['name' => 'South Korean Won', 'symbol' => '₩', 'rate_to_usd' => 0.00072],
     ];
 
     /**
@@ -68,13 +73,18 @@ class CurrencyService
             'data_source_label' => 'Static Benchmark Fallback (Simulated / Offline)',
             'time_last_update_utc' => now()->toRfc2822String(),
             'rates' => [
-                'EUR' => 0.92,
-                'JPY' => 149.25,
-                'IDR' => 15870,
-                'SGD' => 1.34,
-                'CNY' => 7.24,
-                'GBP' => 0.78,
                 'USD' => 1.0,
+                'EUR' => 0.921,
+                'GBP' => 0.772,
+                'IDR' => 16120,
+                'SGD' => 1.337,
+                'MYR' => 4.385,
+                'JPY' => 151.50,
+                'CNY' => 7.245,
+                'AUD' => 1.534,
+                'AED' => 3.673,
+                'SAR' => 3.751,
+                'KRW' => 1388.5,
             ],
         ];
     }

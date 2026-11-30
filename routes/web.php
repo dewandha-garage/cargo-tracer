@@ -14,6 +14,7 @@ use App\Http\Controllers\ExceptionController;
 use App\Http\Controllers\ScenarioController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\IntelligenceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -52,15 +53,27 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/live-telemetry/fleet', [LiveTrackingController::class, 'pollFleet'])->name('tracking.poll.fleet');
     Route::get('/api/live-telemetry/shipment/{id}', [LiveTrackingController::class, 'pollShipment'])->name('tracking.poll.shipment');
 
-    // 4. Port Hubs & Terminals Index
+    // 4. Exceptions & Operational Issues (Accessible to All Roles; Scoped to Customer's Shipments)
+    Route::get('/exceptions', [ExceptionController::class, 'index'])->name('exceptions.index');
+
+    // 5. Global Intelligence Services (Accessible to All Roles)
+    Route::get('/currency', [IntelligenceController::class, 'currency'])->name('intelligence.currency');
+    Route::get('/intelligence/currency', [IntelligenceController::class, 'currency']);
+    Route::get('/news', [IntelligenceController::class, 'news'])->name('intelligence.news');
+    Route::get('/intelligence/news', [IntelligenceController::class, 'news']);
+    Route::get('/weather', [IntelligenceController::class, 'weather'])->name('intelligence.weather');
+    Route::get('/intelligence/weather', [IntelligenceController::class, 'weather']);
+
+    // 6. Network & Reference: Carriers & Port Hubs Index
+    Route::get('/carriers', [CarrierController::class, 'index'])->name('carriers.index');
     Route::get('/locations', [LocationController::class, 'index'])->name('locations.index');
 
-    // 5. Notification Center
+    // 7. Notification Center
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])->name('notifications.markAllRead');
 
-    // 6. User Profile & Settings
+    // 8. User Profile & Settings
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings/profile', [SettingsController::class, 'updateProfile'])->name('settings.profile');
 
@@ -70,11 +83,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin,operator')->group(function () {
         Route::post('/tracking/advance-waypoint/{id}', [LiveTrackingController::class, 'advanceWaypoint'])->name('tracking.advance.waypoint');
         
-        // Fleet & Exceptions Management
-        Route::get('/carriers', [CarrierController::class, 'index'])->name('carriers.index');
+        // Fleet & Exceptions Management Mutations
         Route::post('/carriers/{id}', [CarrierController::class, 'update'])->name('carriers.update');
         Route::post('/locations/{id}', [LocationController::class, 'update'])->name('locations.update');
-        Route::get('/exceptions', [ExceptionController::class, 'index'])->name('exceptions.index');
 
         // Analytics & Official Customs Reports
         Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');

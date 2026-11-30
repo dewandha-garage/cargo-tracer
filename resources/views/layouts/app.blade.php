@@ -137,96 +137,146 @@
                 @endif
             </div>
 
-            <!-- Role-Tailored UAS Sidebar Navigation -->
-            <nav class="p-3.5 space-y-1.5 flex-1 overflow-y-auto text-[13px] font-medium">
-                <!-- 1. Dashboard -->
-                <a href="{{ route('dashboard') }}" class="flex items-center px-3.5 py-2 rounded-xl transition {{ request()->routeIs('dashboard') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
-                    <i class="fa-solid fa-house w-6 text-sm {{ request()->routeIs('dashboard') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
-                    <span>Dashboard</span>
-                </a>
+            <!-- Semantic Enterprise Sidebar Navigation -->
+            <nav class="p-3.5 space-y-4 flex-1 overflow-y-auto text-[13px] font-medium scrollbar-thin">
+                
+                <!-- GROUP 1: WORKSPACE -->
+                <div class="space-y-1">
+                    <div class="px-3 pt-1 pb-1 text-[10px] font-mono font-bold tracking-wider text-slate-500 uppercase flex items-center justify-between">
+                        <span>Workspace</span>
+                        <i class="fa-solid fa-layer-group text-[9px] text-slate-600"></i>
+                    </div>
 
-                <!-- 2. Shipments Directory -->
-                <a href="{{ route('shipments.index') }}" class="flex items-center px-3.5 py-2 rounded-xl transition {{ request()->routeIs('shipments.index') || request()->routeIs('shipments.show') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
-                    <i class="fa-solid fa-box-archive w-6 text-sm {{ request()->routeIs('shipments.index') || request()->routeIs('shipments.show') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
-                    <span>{{ Auth::user()->isCustomer() ? 'My Consignments' : 'All Shipments' }}</span>
-                </a>
+                    <!-- 1. Dashboard -->
+                    <a href="{{ route('dashboard') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('dashboard') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-house w-6 text-sm {{ request()->routeIs('dashboard') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
+                        <span>Dashboard</span>
+                    </a>
 
-                <!-- New Consignment (All Roles) -->
-                <a href="{{ route('shipments.create') }}" class="flex items-center px-3.5 py-2 rounded-xl transition {{ request()->routeIs('shipments.create') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
-                    <i class="fa-solid fa-circle-plus w-6 text-sm {{ request()->routeIs('shipments.create') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
-                    <span>{{ Auth::user()->isCustomer() ? 'Add Consignment' : 'New Consignment' }}</span>
-                </a>
+                    <!-- 2. Shipments Directory -->
+                    <a href="{{ route('shipments.index') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('shipments.index') || request()->routeIs('shipments.show') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-box-archive w-6 text-sm {{ request()->routeIs('shipments.index') || request()->routeIs('shipments.show') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
+                        <span>{{ Auth::user()->isCustomer() ? 'My Consignments' : 'Shipments' }}</span>
+                    </a>
 
-                <!-- 3. Tracking Radar -->
-                <a href="{{ route('tracking.radar') }}" class="flex items-center px-3.5 py-2 rounded-xl transition {{ request()->routeIs('tracking.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
-                    <i class="fa-solid fa-location-crosshairs w-6 text-sm {{ request()->routeIs('tracking.*') ? 'text-cyan-300' : 'text-emerald-400' }}"></i>
-                    <span>Live Fleet Radar</span>
-                </a>
+                    <!-- 3. New Consignment -->
+                    <a href="{{ route('shipments.create') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('shipments.create') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-circle-plus w-6 text-sm {{ request()->routeIs('shipments.create') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
+                        <span>New Consignment</span>
+                    </a>
 
-                @if(!Auth::user()->isCustomer())
-                <!-- 4. Carriers & Fleet (Internal Operations) -->
-                <a href="{{ route('carriers.index') }}" class="flex items-center px-3.5 py-2 rounded-xl transition {{ request()->routeIs('carriers.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
-                    <i class="fa-solid fa-ship w-6 text-sm {{ request()->routeIs('carriers.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
-                    <span>Carriers & Fleet</span>
-                </a>
-                @endif
+                    <!-- 4. Exceptions & Holds -->
+                    <a href="{{ route('exceptions.index') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('exceptions.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-triangle-exclamation w-6 text-sm {{ request()->routeIs('exceptions.*') ? 'text-cyan-300' : 'text-rose-400/80' }}"></i>
+                        <span>Exceptions</span>
+                    </a>
 
-                <!-- 5. Port Hubs & Terminals -->
-                <a href="{{ route('locations.index') }}" class="flex items-center px-3.5 py-2 rounded-xl transition {{ request()->routeIs('locations.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
-                    <i class="fa-solid fa-anchor w-6 text-sm {{ request()->routeIs('locations.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
-                    <span>Port Hubs</span>
-                </a>
+                    <!-- 5. Public Tracker / Live Fleet Radar -->
+                    <a href="{{ route('tracking.radar') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('tracking.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-location-crosshairs w-6 text-sm {{ request()->routeIs('tracking.*') ? 'text-cyan-300' : 'text-emerald-400' }}"></i>
+                        <span>Live Fleet Radar</span>
+                    </a>
 
-                @if(!Auth::user()->isCustomer())
-                <!-- 6. Analytics & Risk -->
-                <a href="{{ route('analytics.index') }}" class="flex items-center px-3.5 py-2 rounded-xl transition {{ request()->routeIs('analytics.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
-                    <i class="fa-solid fa-chart-line w-6 text-sm {{ request()->routeIs('analytics.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
-                    <span>Analytics & Risk</span>
-                </a>
+                    <!-- 6. Notifications -->
+                    <a href="{{ route('notifications.index') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('notifications.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-regular fa-bell w-6 text-sm {{ request()->routeIs('notifications.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
+                        <span>Notifications</span>
+                        @if($unreadCount > 0)
+                        <span class="ml-auto px-1.5 py-0.2 rounded-full text-[9px] font-mono font-bold bg-cyan-500 text-slate-950 shadow-sm shadow-cyan-500/50">
+                            {{ $unreadCount }}
+                        </span>
+                        @endif
+                    </a>
+                </div>
 
-                <!-- 7. Exceptions & Holds -->
-                <a href="{{ route('exceptions.index') }}" class="flex items-center px-3.5 py-2 rounded-xl transition {{ request()->routeIs('exceptions.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
-                    <i class="fa-solid fa-triangle-exclamation w-6 text-sm {{ request()->routeIs('exceptions.*') ? 'text-cyan-300' : 'text-rose-400' }}"></i>
-                    <span>Exceptions & Holds</span>
-                </a>
+                <!-- GROUP 2: GLOBAL INTELLIGENCE (Cyan Header) -->
+                <div class="space-y-1 pt-1">
+                    <div class="px-3 pt-2 pb-1 text-[10px] font-mono font-bold tracking-wider text-cyan-400 uppercase flex items-center justify-between">
+                        <span>Global Intelligence</span>
+                        <i class="fa-solid fa-globe text-[9px] text-cyan-500/80"></i>
+                    </div>
 
-                <!-- 8. Reports & Manifests -->
-                <a href="{{ route('reports.index') }}" class="flex items-center px-3.5 py-2 rounded-xl transition {{ request()->routeIs('reports.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
-                    <i class="fa-regular fa-file-lines w-6 text-sm {{ request()->routeIs('reports.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
-                    <span>Reports & Customs</span>
-                </a>
-                @endif
+                    <!-- 7. Currency Converter -->
+                    <a href="{{ route('intelligence.currency') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('intelligence.currency*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-coins w-6 text-sm {{ request()->routeIs('intelligence.currency*') ? 'text-cyan-300' : 'text-cyan-400/80' }}"></i>
+                        <span>Currency</span>
+                    </a>
 
-                @if(Auth::user()->isAdmin())
-                <!-- 9. Scenario & Delay Tuning (HQ Admin Exclusive) -->
-                <a href="{{ route('scenario.index') }}" class="flex items-center px-3.5 py-2 rounded-xl transition {{ request()->routeIs('scenario.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
-                    <i class="fa-solid fa-sliders w-6 text-sm {{ request()->routeIs('scenario.*') ? 'text-cyan-300' : 'text-amber-400' }}"></i>
-                    <span>Scenario Tuning</span>
-                </a>
+                    <!-- 8. Global News -->
+                    <a href="{{ route('intelligence.news') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('intelligence.news*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-newspaper w-6 text-sm {{ request()->routeIs('intelligence.news*') ? 'text-cyan-300' : 'text-cyan-400/80' }}"></i>
+                        <span>Global News</span>
+                    </a>
 
-                <!-- 10. Security Audit Trail (HQ Admin Exclusive) -->
-                <a href="{{ route('audit.index') }}" class="flex items-center px-3.5 py-2 rounded-xl transition {{ request()->routeIs('audit.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
-                    <i class="fa-solid fa-fingerprint w-6 text-sm {{ request()->routeIs('audit.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
-                    <span>Audit Logs</span>
-                </a>
-                @endif
+                    <!-- 9. Global Weather -->
+                    <a href="{{ route('intelligence.weather') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('intelligence.weather*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-cloud-sun-rain w-6 text-sm {{ request()->routeIs('intelligence.weather*') ? 'text-cyan-300' : 'text-cyan-400/80' }}"></i>
+                        <span>Global Weather</span>
+                    </a>
+                </div>
 
-                <!-- 11. Notification Center -->
-                <a href="{{ route('notifications.index') }}" class="flex items-center px-3.5 py-2 rounded-xl transition {{ request()->routeIs('notifications.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
-                    <i class="fa-regular fa-bell w-6 text-sm {{ request()->routeIs('notifications.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
-                    <span>Notifications</span>
-                    @if($unreadCount > 0)
-                    <span class="ml-auto px-1.5 py-0.2 rounded-full text-[9px] font-mono font-bold bg-rose-500 text-white">
-                        {{ $unreadCount }}
-                    </span>
+                <!-- GROUP 3: NETWORK & REFERENCE -->
+                <div class="space-y-1 pt-1">
+                    <div class="px-3 pt-2 pb-1 text-[10px] font-mono font-bold tracking-wider text-slate-500 uppercase flex items-center justify-between">
+                        <span>Network & Reference</span>
+                        <i class="fa-solid fa-diagram-project text-[9px] text-slate-600"></i>
+                    </div>
+
+                    <!-- 10. Carriers & Fleet -->
+                    <a href="{{ route('carriers.index') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('carriers.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-ship w-6 text-sm {{ request()->routeIs('carriers.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
+                        <span>Carriers</span>
+                    </a>
+
+                    <!-- 11. Locations & Ports -->
+                    <a href="{{ route('locations.index') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('locations.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-anchor w-6 text-sm {{ request()->routeIs('locations.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
+                        <span>Locations & Ports</span>
+                    </a>
+                </div>
+
+                <!-- GROUP 4: ADMINISTRATION -->
+                <div class="space-y-1 pt-1">
+                    <div class="px-3 pt-2 pb-1 text-[10px] font-mono font-bold tracking-wider text-purple-400/90 uppercase flex items-center justify-between">
+                        <span>Administration</span>
+                        <i class="fa-solid fa-sliders text-[9px] text-purple-400/80"></i>
+                    </div>
+
+                    @if(Auth::user()->isAdmin() || Auth::user()->isOperator())
+                    <!-- 12. Analytics & Risk -->
+                    <a href="{{ route('analytics.index') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('analytics.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-chart-line w-6 text-sm {{ request()->routeIs('analytics.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
+                        <span>Analytics</span>
+                    </a>
+
+                    <!-- 13. Reports & Customs -->
+                    <a href="{{ route('reports.index') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('reports.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-regular fa-file-lines w-6 text-sm {{ request()->routeIs('reports.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
+                        <span>Reports</span>
+                    </a>
+
+                    @if(Auth::user()->isAdmin())
+                    <!-- 14. Scenario Tuning -->
+                    <a href="{{ route('scenario.index') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('scenario.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-sliders w-6 text-sm {{ request()->routeIs('scenario.*') ? 'text-cyan-300' : 'text-amber-400' }}"></i>
+                        <span>Scenario Tuning</span>
+                    </a>
+
+                    <!-- 15. Audit Logs -->
+                    <a href="{{ route('audit.index') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('audit.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-fingerprint w-6 text-sm {{ request()->routeIs('audit.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
+                        <span>Audit Logs</span>
+                    </a>
                     @endif
-                </a>
+                    @endif
 
-                <!-- 12. Settings -->
-                <a href="{{ route('settings.index') }}" class="flex items-center px-3.5 py-2 rounded-xl transition {{ request()->routeIs('settings.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
-                    <i class="fa-solid fa-gear w-6 text-sm {{ request()->routeIs('settings.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
-                    <span>Settings</span>
-                </a>
+                    <!-- 16. Settings -->
+                    <a href="{{ route('settings.index') }}" class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('settings.*') ? 'bg-gradient-to-r from-sky-600/90 to-cyan-600/90 text-white font-bold shadow-md shadow-cyan-500/20 border border-cyan-400/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200' }}">
+                        <i class="fa-solid fa-gear w-6 text-sm {{ request()->routeIs('settings.*') ? 'text-cyan-300' : 'text-slate-500' }}"></i>
+                        <span>Users & Settings</span>
+                    </a>
+                </div>
+
             </nav>
 
             <!-- Bottom User & Logout -->
@@ -314,11 +364,11 @@
                     </div>
 
                     <!-- Prominent Role Badge -->
-                    <div class="hidden sm:flex items-center">
+                    <div class="hidden sm:flex items-center space-x-2">
                         @if(Auth::user()->isAdmin())
                             <span class="px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold bg-purple-950/80 text-purple-300 border border-purple-700/80 shadow-sm flex items-center space-x-1.5">
                                 <i class="fa-solid fa-shield-halved text-purple-400"></i>
-                                <span>HQ ADMIN</span>
+                                <span>ADMINISTRATOR</span>
                             </span>
                         @elseif(Auth::user()->isOperator())
                             <span class="px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold bg-cyan-950/80 text-cyan-300 border border-cyan-700/80 shadow-sm flex items-center space-x-1.5">
@@ -331,6 +381,15 @@
                                 <span>CLIENT / SHIPPER</span>
                             </span>
                         @endif
+
+                        <!-- Top Navbar Sign Out Button (matches reference layout) -->
+                        <form action="{{ route('logout') }}" method="POST" class="inline-block">
+                            @csrf
+                            <button type="submit" class="px-3 py-1 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-800/80 hover:bg-rose-950/40 hover:border-rose-800/60 border border-slate-700/80 transition flex items-center space-x-1.5">
+                                <span>Sign Out</span>
+                                <i class="fa-solid fa-arrow-right-from-bracket text-[10px] text-slate-400"></i>
+                            </button>
+                        </form>
                     </div>
 
                     <!-- USER AVATAR & DROPDOWN -->
