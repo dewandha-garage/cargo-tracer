@@ -1,6 +1,6 @@
 # CargoTrace — Real-Time Logistics Telemetry & Consignment Visibility
 
-**Live demo:** https://cargotracer.site.je · **Login:** https://cargotracer.site.je/login
+**Live demo:** http://cargotracer.site.je · **Login:** https://cargotracer.site.je/login
 
 [![Laravel](https://img.shields.io/badge/Laravel-13.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com) [![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/) [![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/) [![Sanctum](https://img.shields.io/badge/Sanctum-REST_API-orange?style=for-the-badge)](https://laravel.com/docs/sanctum) [![PHPUnit](https://img.shields.io/badge/Testing-PHPUnit_Suite-blue?style=for-the-badge)](https://phpunit.de/)
 
