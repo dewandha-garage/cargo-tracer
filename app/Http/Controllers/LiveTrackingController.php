@@ -8,6 +8,7 @@ use App\Models\Location;
 use App\Services\LiveTelemetryService;
 use App\Services\CurrencyService;
 use App\Services\CountryFlagService;
+use App\Services\ExternalWeatherService;
 use App\Services\TrackingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,56 +19,49 @@ class LiveTrackingController extends Controller
     public function __construct(
         protected LiveTelemetryService $telemetryService,
         protected CurrencyService $currencyService,
-        protected TrackingService $trackingService
+        protected TrackingService $trackingService,
+        protected ExternalWeatherService $weatherService
     ) {}
 
     /**
-     * Define reference maritime hazard zones (Demonstration / Sample Data for Academic Simulation).
-     * Clearly labeled as sample simulation data, not active real-time meteorology.
+     * Fetch live maritime wind & wave telemetry across major oceanic corridors via Open-Meteo.
      */
     public function getActiveStormZones(): array
     {
-        return [
+        $corridors = [
             [
-                'id' => 'HAZARD-WPAC-SAMPLE',
-                'name' => 'Western Pacific High-Sea Wave Front (DEMO / SAMPLE)',
-                'is_sample' => true,
+                'id' => 'OCEAN-WPAC-LIVE',
+                'name' => 'Western Pacific Sea Corridor',
                 'lat' => 22.8,
                 'lng' => 126.5,
                 'radius_km' => 450,
-                'wind_kts' => 78,
-                'wave_height_m' => 6.2,
-                'severity' => 'HIGH',
-                'color' => '#f43f5e',
+                'fallback_wind_kts' => 18.0,
+                'fallback_wave_m' => 1.8,
                 'affected_corridors' => 'Shenzhen ↔ Tokyo ↔ Taipei ↔ Los Angeles',
             ],
             [
-                'id' => 'HAZARD-NATL-SAMPLE',
-                'name' => 'North Atlantic Deep Low Front (DEMO / SAMPLE)',
-                'is_sample' => true,
+                'id' => 'OCEAN-NATL-LIVE',
+                'name' => 'North Atlantic Deep Sea Corridor',
                 'lat' => 46.5,
                 'lng' => -28.0,
                 'radius_km' => 520,
-                'wind_kts' => 54,
-                'wave_height_m' => 4.8,
-                'severity' => 'MEDIUM',
-                'color' => '#f59e0b',
+                'fallback_wind_kts' => 24.0,
+                'fallback_wave_m' => 3.2,
                 'affected_corridors' => 'Rotterdam ↔ New York / US East Coast',
             ],
             [
-                'id' => 'HAZARD-IND-SAMPLE',
-                'name' => 'Arabian Sea Monsoon Trough (DEMO / SAMPLE)',
-                'is_sample' => true,
+                'id' => 'OCEAN-IND-LIVE',
+                'name' => 'Arabian Sea / Indian Ocean Corridor',
                 'lat' => 15.2,
                 'lng' => 64.0,
                 'radius_km' => 380,
-                'wind_kts' => 42,
-                'wave_height_m' => 3.5,
-                'severity' => 'MEDIUM',
-                'color' => '#38bdf8',
+                'fallback_wind_kts' => 12.0,
+                'fallback_wave_m' => 1.2,
                 'affected_corridors' => 'Singapore ↔ Suez / Mediterranean Trade',
             ],
         ];
+
+        return $this->weatherService->getOceanicCorridorWeather($corridors);
     }
 
     /**

@@ -20,7 +20,7 @@
             <h2 class="text-2xl font-black tracking-tight text-white mt-1">
                 Global Cargo Fleet Telemetry Radar (Simulated Stream)
             </h2>
-            <p class="text-xs text-slate-400">Interactive academic simulation: Simulated cargo vessel telemetry, international port/airport hubs, sample oceanic weather zones, and waypoint corridor navigation.</p>
+            <p class="text-xs text-slate-400">Interactive maritime monitoring: Cargo vessel telemetry, international port/airport hubs, live Open-Meteo marine weather zones, and waypoint corridor navigation.</p>
         </div>
 
         <!-- Global Multi-Currency Badges -->
@@ -187,7 +187,7 @@
                 <span class="flex items-center"><span class="px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800 mr-1.5 font-mono text-[10px]">⚓ PORT</span> Deepwater Seaport Hub</span>
                 <span class="flex items-center"><span class="px-1.5 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800 mr-1.5 font-mono text-[10px]">✈️ AIRPORT</span> Air Cargo SuperTerminal</span>
                 <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-cyan-400 mr-2 shadow-sm shadow-cyan-400/50"></span> Active Waypoint Beacon Ping</span>
-                <span class="flex items-center"><span class="w-3.5 h-3.5 rounded-full bg-rose-500/30 border border-rose-500 mr-2 inline-block"></span> Oceanic Hazard Zone (DEMO / SAMPLE)</span>
+                <span class="flex items-center"><span class="w-3.5 h-3.5 rounded-full bg-cyan-500/30 border border-cyan-400 mr-2 inline-block"></span> Live Marine Weather Zone (Open-Meteo)</span>
                 <span class="flex items-center"><span class="w-4 h-0.5 bg-gradient-to-r from-cyan-400 to-emerald-400 mr-2 inline-block"></span> Shipping Corridor</span>
             </div>
             <span class="text-[11px] text-slate-500 font-mono">&copy; OpenStreetMap contributors • Simulated Telemetry Engine (UAS Demo)</span>
@@ -478,14 +478,17 @@
             }).addTo(map);
 
             circle.bindPopup(`
-                <div class="font-sans text-xs p-1 text-slate-100" style="min-width: 200px;">
-                    <div class="font-bold text-rose-400 border-b border-slate-700 pb-1 flex items-center justify-between">
-                        <span><i class="fa-solid fa-triangle-exclamation mr-1"></i> ${storm.name}</span>
-                        <span class="px-1.5 py-0.5 rounded text-[9px] bg-rose-950 text-rose-300 font-mono">${storm.severity}</span>
+                <div class="font-sans text-xs p-1.5 text-slate-800" style="min-width: 220px;">
+                    <div class="font-bold text-slate-900 border-b border-slate-200 pb-1 flex items-center justify-between gap-2">
+                        <span><i class="fa-solid fa-water text-cyan-600 mr-1"></i> ${storm.name}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[9px] bg-slate-900 text-cyan-300 font-mono">${storm.severity}</span>
                     </div>
-                    <div class="mt-1 text-[9px] font-mono text-amber-300 bg-amber-950/80 px-1.5 py-0.5 rounded border border-amber-800/60 inline-block font-bold">DEMO / SAMPLE HAZARD ZONE</div>
-                    <div class="mt-1 text-[11px] text-slate-300">Wind Speed: <b>${storm.wind_kts} kts</b> | Swell: <b>${storm.wave_height_m}m</b></div>
-                    <div class="text-[10px] text-slate-400 mt-1">Corridors: ${storm.affected_corridors}</div>
+                    <div class="mt-1.5 text-[9px] font-mono text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-300 inline-block font-bold">
+                        ${storm.is_live ? 'LIVE METEO • OPEN-METEO' : 'CACHED MARINE TELEMETRY'}
+                    </div>
+                    <div class="mt-1.5 text-[11px] text-slate-700">Wind: <b>${storm.wind_kts} kts</b> | Swell: <b>${storm.wave_height_m}m</b></div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">Condition: <b>${storm.condition ?? 'Marine Atmosphere'}</b></div>
+                    <div class="text-[10px] text-slate-500 mt-1">Corridors: ${storm.affected_corridors}</div>
                 </div>
             `);
 
