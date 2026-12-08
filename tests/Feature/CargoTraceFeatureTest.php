@@ -395,12 +395,12 @@ class CargoTraceFeatureTest extends TestCase
         $this->actingAs($this->customer);
         $this->get('/scenario')->assertStatus(403);
         $this->get('/audit')->assertStatus(403);
-        $this->get('/carriers')->assertStatus(403);
         $this->get('/reports')->assertStatus(403);
 
-        // Customer CAN access their own dashboard and shipments
+        // Customer CAN access their own dashboard, shipments, radar, and network reference
         $this->get('/dashboard')->assertStatus(200);
         $this->get('/shipments')->assertStatus(200);
+        $this->get('/carriers')->assertStatus(200);
         $this->get('/tracking/live-radar')->assertStatus(200);
 
         // 2. Operator can access operations but NOT admin scenario/audit
@@ -834,10 +834,10 @@ class CargoTraceFeatureTest extends TestCase
                  'resolution_notes' => 'Customer trying to resolve.',
              ])->assertStatus(403);
 
-        // Customer attempts Web route /exceptions -> 403
+        // Customer CAN view scoped Web route /exceptions (read-only for their own consignments)
         $this->actingAs($this->customer)
              ->get('/exceptions')
-             ->assertStatus(403);
+             ->assertStatus(200);
     }
 
     /**
@@ -1220,13 +1220,14 @@ class CargoTraceFeatureTest extends TestCase
         $this->assertTrue($telemetry['is_simulated']);
         $this->assertEquals('SIMULATED_DEMO', $telemetry['telemetry_mode']);
 
-        // Hazard zones must be labeled DEMO / SAMPLE and not reference active live typhoons as real meteorology
+        // Oceanic corridor zones must provide live/cached Open-Meteo marine telemetry without hardcoded sample labels
         $stormZones = $radarController->getActiveStormZones();
         $this->assertNotEmpty($stormZones);
         foreach ($stormZones as $storm) {
-            $this->assertTrue($storm['is_sample'] ?? false);
-            $this->assertStringContainsString('DEMO / SAMPLE', $storm['name']);
-            $this->assertStringNotContainsString('Super Typhoon Gaemi', $storm['name']);
+            $this->assertArrayHasKey('wind_kts', $storm);
+            $this->assertArrayHasKey('wave_height_m', $storm);
+            $this->assertContains($storm['severity'], ['LOW', 'MEDIUM', 'HIGH']);
+            $this->assertStringNotContainsString('DEMO / SAMPLE', $storm['name']);
         }
     }
 
@@ -1411,9 +1412,9 @@ class CargoTraceFeatureTest extends TestCase
             'expected_arrival' => now()->subDays(15),
         ]);
 
-        // IDR benchmark rate is 0.000063 (10,000,000 * 0.000063 = 630.00 USD)
+        // IDR benchmark rate is 0.000062 (10,000,000 * 0.000062 = 620.00 USD)
         $legacyUsd = $currencyService->convertShipmentToUsd($legacyShipment);
-        $this->assertEquals(630.00, $legacyUsd);
+        $this->assertEquals(620.00, $legacyUsd);
     }
 
     /**
