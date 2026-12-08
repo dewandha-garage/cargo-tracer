@@ -1,0 +1,136 @@
+================================================================================
+MANUAL INSTALASI PROJECT — CARGOTRACE
+Real-Time Logistics Telemetry & Consignment Visibility Platform
+================================================================================
+
+Repository GitHub : https://github.com/dewandha-garage/cargo-tracer.git
+Live Production   : https://cargotracer.site.je
+Framework         : Laravel 13.x (PHP 8.3+) + MySQL 8.0+
+
+--------------------------------------------------------------------------------
+1. PRASYARAT SISTEM (SYSTEM REQUIREMENTS)
+--------------------------------------------------------------------------------
+Pastikan perangkat/komputer Anda sudah terinstal:
+- PHP >= 8.3 (dengan ekstensi aktif: pdo_mysql, curl, mbstring, openssl,
+  bcmath, xml, fileinfo, tokenizer)
+- Composer >= 2.x
+- MySQL >= 8.0 atau MariaDB (dapat menggunakan Laragon / XAMPP)
+- Git
+- Node.js >= 18 & NPM (OPSIONAL — asset frontend di public/build/ sudah
+  dikompilasi dan siap langsung digunakan)
+
+--------------------------------------------------------------------------------
+2. LANGKAH-LANGKAH INSTALASI LOKAL
+--------------------------------------------------------------------------------
+
+LANGKAH 1 — Clone Repository dari GitHub
+Buka terminal (CMD / PowerShell / Git Bash), lalu jalankan:
+
+    git clone https://github.com/dewandha-garage/cargo-tracer.git
+    cd cargo-tracer
+
+LANGKAH 2 — Instalasi Dependensi PHP (Composer)
+Jalankan perintah berikut untuk mengunduh library Laravel & vendor:
+
+    composer install
+
+LANGKAH 3 — Konfigurasi File Environment (.env)
+Salin file .env.example menjadi .env:
+
+  - Pada Windows (CMD / PowerShell):
+    copy .env.example .env
+
+  - Pada Linux / macOS / Git Bash:
+    cp .env.example .env
+
+Lalu generate Application Key Laravel:
+
+    php artisan key:generate
+
+LANGKAH 4 — Persiapan Database MySQL
+1. Nyalakan service MySQL (melalui Laragon "Start All" atau XAMPP "Start MySQL").
+2. Buat database baru bernama `cargotrace_db` melalui phpMyAdmin, HeidiSQL,
+   atau terminal MySQL:
+
+    CREATE DATABASE cargotrace_db;
+
+3. Pastikan konfigurasi database di dalam file `.env` sudah sesuai:
+
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=cargotrace_db
+    DB_USERNAME=root
+    DB_PASSWORD=
+
+   (Sesuaikan DB_USERNAME dan DB_PASSWORD jika MySQL Anda memakai password).
+
+LANGKAH 5 — Migrasi Tabel & Pengisian Data Awal (Seeder)
+Jalankan perintah berikut untuk membuat seluruh tabel (10+ tabel relasional)
+sekaligus mengisi data demo (user, carrier, pelabuhan, dan shipment):
+
+    php artisan migrate:fresh --seed
+
+LANGKAH 6 — (Opsional) Build Asset Frontend
+Asset CSS/JS hasil build Vite sudah tersedia di folder `public/build/`.
+Jika ingin melakukan kompilasi ulang secara manual, jalankan:
+
+    npm install
+    npm run build
+
+LANGKAH 7 — Menjalankan Server Aplikasi
+Jalankan server lokal Laravel:
+
+    php artisan serve
+
+Buka browser dan akses alamat berikut:
+    http://127.0.0.1:8000
+
+--------------------------------------------------------------------------------
+3. AKUN DEMO UNTUK PENGUJIAN (LOGIN)
+--------------------------------------------------------------------------------
+Seluruh akun demo menggunakan password yang sama: password123
+
+1. Role Admin
+   - Email    : admin@cargotrace.com
+   - Password : password123
+
+2. Role Logistics Operator
+   - Email    : operator@cargotrace.com
+   - Password : password123
+
+3. Role Customer (Client 1)
+   - Email    : techcorp@client.com
+   - Password : password123
+
+4. Role Customer (Client 2)
+   - Email    : nexuselec@client.com
+   - Password : password123
+
+--------------------------------------------------------------------------------
+4. MENJALANKAN AUTOMATED TEST (PHPUNIT)
+--------------------------------------------------------------------------------
+Project ini dilengkapi 40 automated tests (Feature & Unit tests).
+Sebelum menjalankan test:
+1. Pastikan service MySQL dalam keadaan menyala.
+2. Buat database khusus testing bernama `cargotrace_test_db` (sesuai phpunit.xml):
+
+    CREATE DATABASE cargotrace_test_db;
+
+3. Jalankan seluruh suite pengujian:
+
+    php artisan test
+
+--------------------------------------------------------------------------------
+5. TROUBLESHOOTING SINGKAT
+--------------------------------------------------------------------------------
+- Jika muncul error "Class not found" atau cache konfigurasi lama:
+    php artisan optimize:clear
+
+- Jika port 8000 sudah dipakai aplikasi lain:
+    php artisan serve --port=8080
+
+- Jika fitur cuaca / kurs mata uang tidak merespons saat offline:
+  Aplikasi tetap berjalan normal menggunakan mekanisme cached fallback handler.
+
+================================================================================
