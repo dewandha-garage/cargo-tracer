@@ -30,6 +30,16 @@ CargoTrace answers with one lifecycle, one delay rule, and one source of truth f
 - **Global Intelligence Suite:** Interactive FX currency converter with 12 benchmark currencies (`/currency`), worldwide maritime & corridor disruption news (`/news`), and real-time port/sea state telemetry across international gateways (`/weather`).
 - **Decoupled service layer:** business logic lives in focused services (`ShipmentService`, `TrackingService`, `EtaService`, `DelayClassifierService`, `ExceptionService`, `CurrencyService`, `ExternalWeatherService`), separate from HTTP controllers and Blade views.
 
+## Screenshots
+
+| Command Center Dashboard | Live Fleet Radar (Open-Meteo Marine) |
+| :---: | :---: |
+| ![Dashboard](screenshots/dashboard.jpg) | ![Live Fleet Radar](screenshots/live-fleet-radar.jpg) |
+
+| Shipments Directory | Global Marine & Port Weather |
+| :---: | :---: |
+| ![Shipments Directory](screenshots/shipments-directory.jpg) | ![Global Weather](screenshots/global-weather.jpg) |
+
 ## UAS evaluation criteria
 
 | Criterion | Status | Where |
@@ -46,6 +56,33 @@ CargoTrace answers with one lifecycle, one delay rule, and one source of truth f
 | External API integration | ✅ Implemented | `ExternalWeatherService` + Open-Meteo |
 | Statutory document printing | ✅ Implemented | e-B/L at `/shipments/{id}/bill-of-lading` |
 | Cloud hosting readiness | ✅ Implemented | Pre-compiled Vite assets in `public/build`, Docker support |
+
+## System Architecture
+
+CargoTrace follows a decoupled **MVC + Service Layer** architecture separating HTTP transport, authorization, domain rules, and external integrations:
+
+```mermaid
+flowchart TD
+    Client["Web Browser (Blade + Tailwind + Leaflet + Chart.js)"] -->|Session + CSRF| WebRoutes["routes/web.php + RoleMiddleware"]
+    ApiClient["REST API Client / Postman"] -->|Sanctum Bearer Token| ApiRoutes["routes/api.php + auth:sanctum"]
+
+    WebRoutes --> WebCtrl["Web Controllers<br/>(Dashboard, ShipmentWeb, LiveTracking, Intelligence, Scenario)"]
+    ApiRoutes --> ApiCtrl["API Controllers<br/>(AuthApi, ShipmentApi, ResourceApi)"]
+
+    WebCtrl --> Services
+    ApiCtrl --> Services
+
+    subgraph Services["Decoupled Domain Service Layer (app/Services)"]
+        S1["ShipmentService & ShipmentLifecycleService<br/>(State Machine: CREATED -> DELIVERED)"]
+        S2["TrackingService, EtaService & DelayClassifierService<br/>(Chronological Waypoints & SLA/ETA Rules)"]
+        S3["ExceptionService, DistanceService & RiskService"]
+        S4["ExternalWeatherService & CurrencyService<br/>(5s Timeout + Cache + Graceful Fallback)"]
+    end
+
+    Services --> DB[("MySQL 8.0<br/>10 Relational Tables")]
+    S4 -->|HTTPS JSON| ExtWeather["Open-Meteo Forecast & Marine API"]
+    S4 -->|HTTPS JSON| ExtFX["ExchangeRate API"]
+```
 
 ## Project structure
 
@@ -76,9 +113,107 @@ final_uas_web/
 └── README.md
 ```
 
-## Database
+## Database & ERD
 
-10 relational tables with foreign keys, cascade rules, and indexes. The full ERD and data dictionary are in the technical documentation.
+10 relational tables with foreign keys, cascade rules, and indexes.
+
+```mermaid
+erDiagram
+    USERS ||--o{ SHIPMENTS : "owns (customer_id)"
+    CARRIERS ||--o{ SHIPMENTS : "transports (carrier_id)"
+    LOCATIONS ||--o{ SHIPMENTS : "origin_id / destination_id"
+    SHIPMENTS ||--o{ SHIPMENT_ITEMS : "contains (shipment_id)"
+    SHIPMENTS ||--o{ TRACKING_EVENTS : "logs (shipment_id)"
+    LOCATIONS ||--o{ TRACKING_EVENTS : "at (location_id)"
+    USERS ||--o{ TRACKING_EVENTS : "recorded by (user_id)"
+    SHIPMENTS ||--o{ SHIPMENT_EXCEPTIONS : "has (shipment_id)"
+    USERS ||--o{ SHIPMENT_EXCEPTIONS : "reported_by / resolved_by"
+    USERS ||--o{ NOTIFICATIONS : "receives (user_id)"
+    SHIPMENTS ||--o{ NOTIFICATIONS : "triggers (shipment_id)"
+    USERS ||--o{ AUDIT_LOGS : "actor (user_id)"
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        enum role "admin | operator | customer"
+        string password
+    }
+    CARRIERS {
+        bigint id PK
+        string name
+        string code UK
+        enum transport_mode "AIR | SEA | GROUND | EXPRESS"
+    }
+    LOCATIONS {
+        bigint id PK
+        string name
+        string code UK
+        string country
+        decimal latitude
+        decimal longitude
+    }
+    SHIPMENTS {
+        bigint id PK
+        string shipment_number UK
+        bigint customer_id FK
+        bigint carrier_id FK
+        bigint origin_id FK
+        bigint destination_id FK
+        enum status "CREATED..DELIVERED"
+        datetime expected_departure
+        datetime expected_arrival
+        datetime estimated_arrival
+        datetime actual_arrival
+        boolean is_delayed
+        int delay_hours
+    }
+    SHIPMENT_ITEMS {
+        bigint id PK
+        bigint shipment_id FK
+        string item_name
+        int quantity
+        decimal unit_weight_kg
+    }
+    TRACKING_EVENTS {
+        bigint id PK
+        bigint shipment_id FK
+        bigint location_id FK
+        bigint user_id FK
+        string status_code
+        datetime recorded_at
+    }
+    SHIPMENT_EXCEPTIONS {
+        bigint id PK
+        bigint shipment_id FK
+        bigint reported_by FK
+        bigint resolved_by FK
+        string exception_type
+        enum severity "LOW | MEDIUM | HIGH"
+        enum status "OPEN | INVESTIGATING | RESOLVED"
+    }
+    NOTIFICATIONS {
+        bigint id PK
+        bigint user_id FK
+        bigint shipment_id FK
+        string type
+        boolean is_read
+    }
+    AUDIT_LOGS {
+        bigint id PK
+        bigint user_id FK
+        string action
+        string model_type
+        string ip_address
+    }
+    SCENARIO_CONFIGS {
+        bigint id PK
+        string group_code UK
+        int low_threshold_hours
+        int high_threshold_hours
+        boolean is_active
+    }
+```
 
 | Table | Purpose |
 | :--- | :--- |
