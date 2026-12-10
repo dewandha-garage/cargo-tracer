@@ -924,6 +924,38 @@
         }
     }
 
+    // Smooth real-time visual glide between 4s server polls for active IN_TRANSIT / PICKED_UP shipments
+    setInterval(() => {
+        if (!activeData || !activeData.length) return;
+        activeData.forEach(s => {
+            if (s.status !== 'IN_TRANSIT' && s.status !== 'PICKED_UP') return;
+            const marker = markers[s.id];
+            if (!marker || !s.origin || !s.destination || !s.telemetry) return;
+
+            const cur = marker.getLatLng();
+            const dLat = s.destination.lat - s.origin.lat;
+            const dLng = s.destination.lng - s.origin.lng;
+            const stepScale = s.carrier_type === 'AIR' ? 0.0012 : 0.0005;
+
+            const nextLat = cur.lat + dLat * stepScale;
+            const nextLng = cur.lng + dLng * stepScale;
+
+            // Only advance if not past destination
+            const distToDest = Math.hypot(s.destination.lat - nextLat, s.destination.lng - nextLng);
+            const totalDist = Math.hypot(dLat, dLng);
+            if (totalDist > 0 && distToDest > totalDist * 0.02) {
+                marker.setLatLng([nextLat, nextLng]);
+                if (polylines[s.id]) {
+                    polylines[s.id].setLatLngs([
+                        [s.origin.lat, s.origin.lng],
+                        [nextLat, nextLng],
+                        [s.destination.lat, s.destination.lng]
+                    ]);
+                }
+            }
+        });
+    }, 250);
+
     function advanceWaypointLive(id) {
         fetch(`/tracking/advance-waypoint/${id}`, {
             method: 'POST',

@@ -108,7 +108,7 @@ class LiveTrackingController extends Controller
         $stormZones = $this->getActiveStormZones();
 
         $shipments = $query->get()->map(function ($s) use ($stormZones) {
-            $telemetry = $this->telemetryService->getRealtimeTelemetry($s);
+            $telemetry = $this->telemetryService->getRealtimeTelemetry($s, true);
 
             // Check if vessel intersects with any storm zone
             $inStorm = null;
@@ -251,7 +251,7 @@ class LiveTrackingController extends Controller
             return response()->json(['message' => 'Forbidden'], 403);
         }
 
-        $telemetry = $this->telemetryService->getRealtimeTelemetry($shipment);
+        $telemetry = $this->telemetryService->getRealtimeTelemetry($shipment, true);
 
         return response()->json([
             'status' => 'success',
